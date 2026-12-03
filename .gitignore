@@ -1,0 +1,63 @@
+# ==============================================================================
+# AI-Native .gitignore Template — Micro SaaS Single-Worker Monorepo
+# Used in Track 2 (Micro SaaS Cloud & Monorepo Setup · Lesson 1)
+# ==============================================================================
+
+# ==============================================================================
+# 1. AI AGENT SCRATCHPADS & LOCAL EXECUTION
+# ==============================================================================
+.agent/
+.agents/scratch/
+.agents/runs/
+.claude/
+.gemini/
+.openai/
+scratch/
+scratch.*
+*.scratch.*
+tmp/agent/
+ai_prompts_local/
+*implementation_plan*.md
+!docs/plans/
+
+# ==============================================================================
+# 2. AGENTIC IDE WORKSPACES & LOCAL SESSIONS
+# ==============================================================================
+.cursor/
+.cursorrules.local
+.windsurf/
+.codeium/
+.aider*
+.cline/
+.roo/
+.continue/
+*.db-journal
+
+# ==============================================================================
+# 3. CLOUDFLARE & LOCAL SECRETS (NEVER COMMIT)
+# ==============================================================================
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+*.local.env
+*credentials*.json
+*secret*.key
+
+# ==============================================================================
+# 4. CONTEXT / TOKEN OPTIMIZATION & NODE BUILD ARTIFACTS
+# ==============================================================================
+*.log
+*.sqlite
+*.dump
+coverage/
+pnpm-debug.log*
+yarn-debug.log*
+node_modules/
+dist/
+build/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
