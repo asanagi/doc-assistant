@@ -1,0 +1,16 @@
+{
+  "name": "DocAssistant",
+  "short_name": "DocAssistant",
+  "description": "Isolated AI knowledge workspaces with verified source citations.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#1E3A8A",
+  "icons": [
+    {
+      "src": "/brand/brandmark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
