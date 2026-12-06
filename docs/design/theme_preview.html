@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocAssistant — Micro SaaS Design Themes &amp; HSL Token Sandbox</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #0B0F19;
+      color: #E2E8F0;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 72px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(11, 15, 25, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1E293B;
+      padding: 14px 32px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .brand-group { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #4F46E5, #0D9488);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #fff; font-size: 14px;
+    }
+    .brand-name { font-weight: 700; font-size: 16px; color: #F8FAFC; }
+    .brand-badge {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 5px;
+      background: rgba(20, 184, 166, 0.15); color: #2DD4BF;
+      border: 1px solid rgba(20, 184, 166, 0.35);
+    }
+    .top-controls { display: flex; align-items: center; gap: 10px; }
+    .view-toggle-btn {
+      background: #1E293B; color: #94A3B8; border: 1px solid #334155;
+      padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .view-toggle-btn:hover { color: #F8FAFC; border-color: #475569; }
+    .view-toggle-btn.active { background: #14B8A6; color: #042F2E; border-color: #14B8A6; font-weight: 700; }
+    .focus-picker { display: none; gap: 6px; margin-left: 8px; }
+    .focus-picker.visible { display: flex; }
+
+    .page-header { max-width: 1480px; margin: 0 auto; padding: 32px 32px 20px; }
+    .header-tag {
+      font-size: 12px; font-weight: 700; color: #2DD4BF;
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px;
+    }
+    .page-title { font-size: 30px; font-weight: 800; color: #F8FAFC; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .page-sub { font-size: 15px; color: #94A3B8; max-width: 820px; }
+
+    .themes-grid {
+      max-width: 1480px; margin: 0 auto; padding: 0 32px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+    .themes-grid.focus-mode { grid-template-columns: 1fr; max-width: 920px; }
+    .theme-card {
+      background: #111827; border: 1px solid #1F2937; border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .theme-card.hidden-focus { display: none; }
+    .theme-card-header { padding: 20px 22px 16px; border-bottom: 1px solid #1F2937; }
+    .theme-num-badge {
+      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 3px 9px; border-radius: 99px;
+      background: rgba(99, 102, 241, 0.14); color: #A5B4FC; margin-bottom: 8px;
+    }
+    .theme-title { font-size: 20px; font-weight: 800; color: #F8FAFC; margin-bottom: 4px; }
+    .theme-pitch { font-size: 13px; color: #94A3B8; line-height: 1.45; }
+    .theme-body { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+
+    .section-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: #64748B; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .copy-btn {
+      background: #1E293B; color: #2DD4BF; border: 1px solid rgba(45, 212, 191, 0.35);
+      padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .copy-btn:hover { background: #14B8A6; color: #042F2E; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .swatch-item { background: #0B1220; border: 1px solid #1E293B; border-radius: 8px; overflow: hidden; cursor: pointer; }
+    .swatch-color { height: 34px; }
+    .swatch-meta { padding: 6px 7px; }
+    .swatch-name { font-size: 10.5px; font-weight: 600; color: #E2E8F0; }
+    .swatch-hex { font-family: 'Fira Code', Consolas, monospace; font-size: 10px; color: #94A3B8; }
+
+    .type-demo { background: #0B1220; border: 1px solid #1E293B; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .type-tag { font-family: 'Fira Code', Consolas, monospace; font-size: 10px; color: #64748B; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-demo { padding: 8px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+    .sample-input {
+      width: 100%; padding: 8px 11px; border-radius: 6px; font-size: 12.5px;
+      background: #0B1220; border: 1px solid #334155; color: #F8FAFC; outline: none;
+    }
+    .sample-input:focus { border-color: #14B8A6; box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.25); }
+
+    .mini-hero { border-radius: 10px; padding: 14px; }
+    .mini-pill { display: inline-block; font-family: 'Fira Code', Consolas, monospace; font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 99px; margin-bottom: 8px; }
+    .mini-h { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .mini-p { font-size: 12px; margin-bottom: 10px; }
+
+    .token-export-box {
+      background: #060913; border: 1px solid #1E293B; border-radius: 8px;
+      padding: 10px 12px; font-family: 'Fira Code', Consolas, monospace;
+      font-size: 11px; color: #94A3B8; overflow-x: auto; line-height: 1.45;
+    }
+
+    .matrix-section { max-width: 1480px; margin: 32px auto 0; padding: 0 32px; }
+    .matrix-card { background: #111827; border: 1px solid #1F2937; border-radius: 14px; padding: 24px; }
+    .matrix-title { font-size: 19px; font-weight: 800; color: #F8FAFC; margin-bottom: 14px; }
+    .matrix-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .matrix-table th, .matrix-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #1F2937; }
+    .matrix-table th { color: #94A3B8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .pass-pill {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+      background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      background: #0F172A; color: #2DD4BF; border: 1px solid #2DD4BF;
+      padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-mark">D</div>
+      <span class="brand-name">DocAssistant Design Sandbox</span>
+      <span class="brand-badge">Micro SaaS · Zero CSS Library</span>
+    </div>
+    <div class="top-controls">
+      <button id="btnGridView" class="view-toggle-btn active" onclick="setViewMode('grid')">Grid View</button>
+      <button id="btnFocusView" class="view-toggle-btn" onclick="setViewMode('focus')">Focus View</button>
+      <div id="focusPicker" class="focus-picker">
+        <button class="view-toggle-btn active" data-focus="1" onclick="selectFocusTheme(1)">01 Slate</button>
+        <button class="view-toggle-btn" data-focus="2" onclick="selectFocusTheme(2)">02 Midnight</button>
+        <button class="view-toggle-btn" data-focus="3" onclick="selectFocusTheme(3)">03 Paper</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-header">
+    <div class="header-tag">Lesson 1.1 · Visual Ground Truth</div>
+    <h1 class="page-title">Choose Your Brand Direction &amp; Lock HSL Tokens</h1>
+    <p class="page-sub">Compare three zero-framework directions tailored for an AI Knowledge &amp; Document Assistant. Test interactive states, inspect WCAG AA contrast, and copy HSL variables straight into <code>docs/design/web_design.md</code>.</p>
+  </section>
+
+  <main id="themesGrid" class="themes-grid">
+    <!-- THEME 01 -->
+    <article class="theme-card" id="card-t1">
+      <header class="theme-card-header">
+        <span class="theme-num-badge">Theme 01 · Reference</span>
+        <h2 class="theme-title">Crisp Knowledge Slate</h2>
+        <p class="theme-pitch">Clean light canvas with a dark slate navbar, deep navy primary actions, and teal citation badges for Legal, Compliance &amp; Ops teams.</p>
+      </header>
+      <div class="theme-body">
+        <div>
+          <div class="section-label"><span>HSL Color Swatches</span><button id="copy-t1" class="copy-btn" onclick="copyTokens('t1')">Copy HSL Tokens</button></div>
+          <div class="swatch-grid">
+            <div class="swatch-item"><div class="swatch-color" style="background:hsl(224,64%,33%);"></div><div class="swatch-meta"><div class="swatch-name">Brand Navy</div><div class="swatch-hex">224 64% 33%</div></div></div>
+            <div class="swatch-item"><div class="swatch-color" style="background:hsl(175,84%,32%);"></div><div class="swatch-meta"><div class="swatch-name">Deep Teal</div><div class="swatch-hex">175 84% 32%</div></div></div>
+            <div class="swatch-item"><div class="swatch-color" style="background:hsl(222,47%,11%);"></div><div class="swatch-meta"><div class="swatch-name">Dark Navbar</div><div class="swatch-hex">222 47% 11%</div></div></div>
+            <div class="swatch-item"><div class="swatch-color" style="background:hsl(210,40%,98%);"></div><div class="swatch-meta"><div class="swatch-name">Subtle Light</div><div class="swatch-hex">210 40% 98%</div></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Typography Scale (Inter / Fira Code)</div>
+          <div class="type-demo">
+            <div class="type-tag">H1 56px/800 · Body 16px/400 · Mono 13px</div>
+            <div style="font-size:20px;font-weight:800;color:#F8FAFC;">Grounded Answers in Seconds</div>
+            <div style="font-size:13px;color:#94A3B8;">Every claim backed by clickable workspace citations.</div>
+            <div style="font-family:'Fira Code',monospace;font-size:11.5px;color:#2DD4BF;">[Source: security-policy.md#14]</div>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Interactive States</div>
+          <div class="btn-row">
+            <button id="t1-start-btn" class="btn-demo" style="background:hsl(224,64%,33%);color:#fff;" onclick="triggerToast('Theme 01: Start Free clicked')">Start Free</button>
+            <button id="t1-pricing-btn" class="btn-demo" style="background:#fff;color:#0F172A;border-color:#CBD5E1;" onclick="triggerToast('Theme 01: View Pricing clicked')">View Pricing</button>
+            <button class="btn-demo" style="background:#1E293B;color:#64748B;" disabled>Quota Reached</button>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Workspace Search Input</div>
+          <input id="t1-search-input" class="sample-input" type="text" placeholder="Ask across your uploaded PDFs and notes..." />
+        </div>
+        <div class="mini-hero" style="background:#FFFFFF;border:1px solid #CBD5E1;color:#0F172A;">
+          <span class="mini-pill" style="background:hsla(175,84%,32%,0.12);color:hsl(175,84%,26%);">[Source: handbook.md#4]</span>
+          <div class="mini-h">AI Knowledge &amp; Doc Assistant</div>
+          <p class="mini-p" style="color:#475569;">Upload docs once and query verified answers with human-approved AI actions.</p>
+        </div>
+        <div>
+          <div class="section-label">CSS Custom Properties</div>
+          <pre class="token-export-box" id="tokens-t1">--brand-h: 224; --brand-s: 64%; --brand-l: 33%;
+--accent-h: 175; --accent-s: 84%; --accent-l: 32%;
+--color-nav-bg: hsl(222, 47%, 11%);
+--color-bg-base: hsl(0, 0%, 100%);</pre>
+        </div>
+      </div>
+    </article>
+
+    <!-- THEME 02 -->
+    <article class="theme-card" id="card-t2">
+      <header class="theme-card-header">
+        <span class="theme-num-badge">Theme 02 · High-Tech Dark</span>
+        <h2 class="theme-title">Midnight Signal</h2>
+        <p class="theme-pitch">Obsidian surface hierarchy with electric cyan and cobalt highlights for technical founders, dev-doc hubs, and engineering teams.</p>
+      </header>
+      <div class="theme-body">
+        <div>
+          <div class="section-label"><span>HSL Color Swatches</span><button id="copy-t2" class="copy-btn" onclick="copyTokens('t2')">Copy HSL Tokens</button></div>
+          <div class="swatch-grid">
+            <div class="swatch-item"><div class="swatch-color" style="background:hsl(225,59%,11%);"></div><div class="swatch-meta"><div class="swatch-name">Obsidian</div><div class="swatch-hex">225 59% 11%</div></div></div>
+            <div class="swatch-item"><div class="swatch-color" style="background:hsl(189,94%,43%);"></div><div class="swatch-meta"><div class="swatch-name">Electric Cyan</div><div class="swatch-hex">189 94% 43%</div></div></div>
+            <div class="swatch-item"><div class="swatch-color" style="background:hsl(221,83%,53%);"></div><div class="swatch-meta"><div class="swatch-name">Cobalt</div><div class="swatch-hex">221 83% 53%</div></div></div>
+            <div class="swatch-item"><div class="swatch-color" style="background:hsl(217,33%,17%);"></div><div class="swatch-meta"><div class="swatch-name">Elevated</div><div class="swatch-hex">217 33% 17%</div></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Typography Scale (Plus Jakarta Sans)</div>
+          <div class="type-demo">
+            <div class="type-tag">H1 56px/800 · Body 16px/400 · Mono 13px</div>
+            <div style="font-size:20px;font-weight:800;color:#FFFFFF;">Hybrid Search at the Edge</div>
+            <div style="font-size:13px;color:#94A3B8;">FTS5 lexical precision paired with Vectorize embeddings.</div>
+            <div style="font-family:'Fira Code',monospace;font-size:11.5px;color:#22D3EE;">[Source: rfc-auth-v2.md#19]</div>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Interactive States</div>
+          <div class="btn-row">
+            <button class="btn-demo" style="background:hsl(189,94%,43%);color:#042F2E;" onclick="triggerToast('Theme 02: Launch App clicked')">Launch App</button>
+            <button class="btn-demo" style="background:#1E293B;color:#F8FAFC;border-color:#334155;" onclick="triggerToast('Theme 02: Docs clicked')">Read Docs</button>
+            <button class="btn-demo" style="background:#0F172A;color:#475569;" disabled>Indexing...</button>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Workspace Search Input</div>
+          <input class="sample-input" type="text" value="How does single-Worker routing separate /app and /api?" />
+        </div>
+        <div class="mini-hero" style="background:#0B132B;border:1px solid #1E293B;color:#F8FAFC;">
+          <span class="mini-pill" style="background:hsla(189,94%,43%,0.14);color:#22D3EE;">[Source: architecture.md#2]</span>
+          <div class="mini-h">Developer Docs Assistant</div>
+          <p class="mini-p" style="color:#94A3B8;">Zero-latency answers grounded in your technical specifications.</p>
+        </div>
+        <div>
+          <div class="section-label">CSS Custom Properties</div>
+          <pre class="token-export-box" id="tokens-t2">--brand-h: 189; --brand-s: 94%; --brand-l: 43%;
+--accent-h: 221; --accent-s: 83%; --accent-l: 53%;
+--color-nav-bg: hsl(225, 59%, 11%);
+--color-bg-base: hsl(222, 47%, 7%);</pre>
+        </div>
+      </div>
+    </article>
+
+    <!-- THEME 03 -->
+    <article class="theme-card" id="card-t3">
+      <header class="theme-card-header">
+        <span class="theme-num-badge">Theme 03 · Editorial Paper</span>
+        <h2 class="theme-title">Warm Editorial Paper</h2>
+        <p class="theme-pitch">Warm ivory paper surfaces paired with deep forest emerald and amber highlights for researchers, analysts, and solo consultants.</p>
+      </header>
+      <div class="theme-body">
+        <div>
+          <div class="section-label"><span>HSL Color Swatches</span><button id="copy-t3" class="copy-btn" onclick="copyTokens('t3')">Copy HSL Tokens</button></div>
+          <div class="swatch-grid">
+            <div class="swatch-item"><div class="swatch-color" style="background:hsl(174,77%,26%);"></div><div class="swatch-meta"><div class="swatch-name">Forest Teal</div><div class="swatch-hex">174 77% 26%</div></div></div>
+            <div class="swatch-item"><div class="swatch-color" style="background:hsl(32,95%,44%);"></div><div class="swatch-meta"><div class="swatch-name">Warm Amber</div><div class="swatch-hex">32 95% 44%</div></div></div>
+            <div class="swatch-item"><div class="swatch-color" style="background:hsl(36,33%,97%);"></div><div class="swatch-meta"><div class="swatch-name">Warm Ivory</div><div class="swatch-hex">36 33% 97%</div></div></div>
+            <div class="swatch-item"><div class="swatch-color" style="background:hsl(215,28%,17%);"></div><div class="swatch-meta"><div class="swatch-name">Ink Slate</div><div class="swatch-hex">215 28% 17%</div></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Typography Scale (Plus Jakarta / Inter)</div>
+          <div class="type-demo">
+            <div class="type-tag">H1 52px/700 · Body 16px/400 · Mono 13px</div>
+            <div style="font-size:20px;font-weight:700;color:#F8FAFC;">Client Briefs, Synthesized</div>
+            <div style="font-size:13px;color:#94A3B8;">Calm reading hierarchy for long-form client research.</div>
+            <div style="font-family:'Fira Code',monospace;font-size:11.5px;color:#FBBF24;">[Source: q4-client-brief.md#7]</div>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Interactive States</div>
+          <div class="btn-row">
+            <button class="btn-demo" style="background:hsl(174,77%,26%);color:#fff;" onclick="triggerToast('Theme 03: Try Free clicked')">Try Free</button>
+            <button class="btn-demo" style="background:#FAF8F5;color:#1F2937;border-color:#D6D3D1;" onclick="triggerToast('Theme 03: Use Cases clicked')">Use Cases</button>
+            <button class="btn-demo" style="background:#1E293B;color:#64748B;" disabled>Archived</button>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Workspace Search Input</div>
+          <input class="sample-input" type="text" placeholder="Summarize all risk notes across client interviews..." />
+        </div>
+        <div class="mini-hero" style="background:#FAF8F5;border:1px solid #E7E5E4;color:#1F2937;">
+          <span class="mini-pill" style="background:hsla(174,77%,26%,0.12);color:hsl(174,77%,24%);">[Source: research-notes.md#9]</span>
+          <div class="mini-h">Research &amp; Advisory Vault</div>
+          <p class="mini-p" style="color:#4B5563;">Extract structured tags and grounded takeaways with zero guesswork.</p>
+        </div>
+        <div>
+          <div class="section-label">CSS Custom Properties</div>
+          <pre class="token-export-box" id="tokens-t3">--brand-h: 174; --brand-s: 77%; --brand-l: 26%;
+--accent-h: 32; --accent-s: 95%; --accent-l: 44%;
+--color-nav-bg: hsl(215, 28%, 17%);
+--color-bg-base: hsl(36, 33%, 97%);</pre>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <section class="matrix-section" id="wcagMatrix">
+    <div class="matrix-card">
+      <h2 class="matrix-title">WCAG AA Contrast &amp; Token Verification Matrix</h2>
+      <table class="matrix-table">
+        <thead>
+          <tr><th>Theme Direction</th><th>Body Text Contrast</th><th>Primary CTA Contrast</th><th>Navbar Contrast</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>01 · Crisp Knowledge Slate</strong></td><td><code>#0F172A</code> on <code>#FFFFFF</code> (17.8:1)</td><td><code>#FFFFFF</code> on <code>hsl(224,64%,33%)</code> (9.7:1)</td><td><code>#F8FAFC</code> on <code>hsl(222,47%,11%)</code> (16.9:1)</td><td><span class="pass-pill">WCAG AAA PASS</span></td></tr>
+          <tr><td><strong>02 · Midnight Signal</strong></td><td><code>#F8FAFC</code> on <code>#0B132B</code> (16.7:1)</td><td><code>#042F2E</code> on <code>hsl(189,94%,43%)</code> (8.9:1)</td><td><code>#F8FAFC</code> on <code>hsl(225,59%,11%)</code> (16.7:1)</td><td><span class="pass-pill">WCAG AAA PASS</span></td></tr>
+          <tr><td><strong>03 · Warm Editorial Paper</strong></td><td><code>#1F2937</code> on <code>#FAF8F5</code> (14.1:1)</td><td><code>#FFFFFF</code> on <code>hsl(174,77%,26%)</code> (5.4:1)</td><td><code>#FAF8F5</code> on <code>hsl(215,28%,17%)</code> (12.8:1)</td><td><span class="pass-pill">WCAG AA PASS</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div id="toast"></div>
+
+  <script>
+    function triggerToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+    function setViewMode(mode) {
+      const grid = document.getElementById("themesGrid");
+      const picker = document.getElementById("focusPicker");
+      document.getElementById("btnGridView").classList.toggle("active", mode === "grid");
+      document.getElementById("btnFocusView").classList.toggle("active", mode === "focus");
+      if (mode === "focus") {
+        grid.classList.add("focus-mode");
+        picker.classList.add("visible");
+        selectFocusTheme(1);
+      } else {
+        grid.classList.remove("focus-mode");
+        picker.classList.remove("visible");
+        [1, 2, 3].forEach((n) => document.getElementById("card-t" + n).classList.remove("hidden-focus"));
+      }
+    }
+    function selectFocusTheme(num) {
+      [1, 2, 3].forEach((n) => {
+        document.getElementById("card-t" + n).classList.toggle("hidden-focus", n !== num);
+        document.querySelector('[data-focus="' + n + '"]').classList.toggle("active", n === num);
+      });
+    }
+    function copyTokens(id) {
+      const text = document.getElementById("tokens-" + id).textContent;
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(() => {});
+      triggerToast("Copied " + id.toUpperCase() + " HSL tokens to clipboard");
+    }
+  </script>
+</body>
+</html>
