@@ -3,7 +3,7 @@
 > Non-negotiable architectural invariants, stack boundaries, and verification gates for AI coding agents working in this repository.
 
 ## 1. Product Identity & Monorepo Layout
-- **Product:** [Your Product Name / DocAssistant] — AI Knowledge & Document Assistant deployed on a single Cloudflare Worker.
+- **Product:** DocAssistant — AI Knowledge & Document Assistant deployed on a single Cloudflare Worker.
 - **Monorepo Layout (created just-in-time as code is added):**
   - `site/` — Static marketing HTML5 + Vanilla CSS tokens
   - `app/` — Lit 3.0 Web Components + TypeScript SPA

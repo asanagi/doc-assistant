@@ -5,16 +5,24 @@
   "scripts": {
     "dev": "wrangler dev",
     "dev:site": "vite --config site/vite.config.mjs",
+    "dev:app": "vite --config app/vite.config.mjs",
     "build:site": "vite build --config site/vite.config.mjs",
+    "build:app": "vite build --config app/vite.config.mjs",
     "preview:site": "vite preview --config site/vite.config.mjs",
-    "build": "npm run build:site && npm run typecheck",
+    "test": "vitest run",
+    "build": "npm run build:site && npm run build:app && npm run typecheck && npm test",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc -p app/tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "lit": "^3.3.0"
   },
   "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
     "@cloudflare/workers-types": "^5.20261202.1",
     "typescript": "^7.0.2",
     "vite": "^6.2.0",
+    "vitest": "^4.1.0",
     "wrangler": "^4.171.0"
   }
 }
