@@ -1,11 +1,11 @@
-﻿{
+{
   "name": "doc-assistant",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-01-01",
   "assets": {
-    "directory": "./site/dist",
+    "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/auth/*", "/app/*"],
+    "run_worker_first": ["/api/*", "/auth/*", "/app", "/app/*"],
     "not_found_handling": "404-page"
   },
   "d1_databases": [
@@ -23,22 +23,5 @@
   ],
   "ai": {
     "binding": "AI"
-  },
-  "previews": {
-    "d1_databases": [
-      {
-        "binding": "DB",
-        "database_id": "cb48e611-3970-41bc-9af0-da6f8f30e108"
-      }
-    ],
-    "vectorize": [
-      {
-        "binding": "VECTOR_IDX",
-        "index_name": "doc-assistant-index"
-      }
-    ],
-    "ai": {
-      "binding": "AI"
-    }
   }
 }
