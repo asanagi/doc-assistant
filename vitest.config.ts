@@ -14,7 +14,7 @@ export default defineConfig({
         // Persist the ephemeral local SQLite across the smoke suite and
         // provide a deterministic signing secret for session cookies.
         d1Persist: true,
-        globals: { SESSION_SECRET: "vitest-smoke-secret-0123456789abcdef" },
+        bindings: { SESSION_SECRET: "vitest-smoke-secret-0123456789abcdef" },
       },
     }),
   ],

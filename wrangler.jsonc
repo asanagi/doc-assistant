@@ -23,5 +23,22 @@
   ],
   "ai": {
     "binding": "AI"
+  },
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_id": "cb48e611-3970-41bc-9af0-da6f8f30e108"
+      }
+    ],
+    "vectorize": [
+      {
+        "binding": "VECTOR_IDX",
+        "index_name": "doc-assistant-index"
+      }
+    ],
+    "ai": {
+      "binding": "AI"
+    }
   }
 }
