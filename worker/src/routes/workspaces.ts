@@ -1,6 +1,7 @@
 // worker/src/routes/workspaces.ts
 import type { Env } from "../index";
 import type { AuthUser } from "../auth/session";
+import { assertWorkspaceQuota } from "../billing/quota";
 import {
   createWorkspace,
   deleteWorkspaceOwned,
@@ -37,6 +38,8 @@ export async function handleWorkspaceRoutes(
     const body = await readJson(request);
     const name = typeof body.name === "string" ? body.name.trim() : "";
     if (!name) return badRequest("Workspace name is required.");
+    const blocked = await assertWorkspaceQuota(env, user);
+    if (blocked) return blocked;
     const description = typeof body.description === "string" ? body.description : "";
     const workspace = await createWorkspace(env, user.id, { name, description });
     return Response.json({ workspace }, { status: 201 });

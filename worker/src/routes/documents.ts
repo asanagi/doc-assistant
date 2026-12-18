@@ -1,6 +1,7 @@
 // worker/src/routes/documents.ts
 import type { Env } from "../index";
 import type { AuthUser } from "../auth/session";
+import { assertDocumentQuota } from "../billing/quota";
 import {
   createDocumentOwned,
   deleteDocumentOwned,
@@ -49,6 +50,8 @@ export async function handleDocumentRoutes(
     const title = typeof body.title === "string" ? body.title.trim() : "";
     const noteBody = typeof body.body === "string" ? body.body : "";
     if (!workspaceId || !title) return badRequest("workspaceId and title are required.");
+    const blocked = await assertDocumentQuota(env, user);
+    if (blocked) return blocked;
     const document = await createDocumentOwned(env, user.id, workspaceId, {
       title,
       body: noteBody,

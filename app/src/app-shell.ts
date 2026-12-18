@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import type { DocumentItem, WorkspaceItem } from './types.js';
+import type { BillingSnapshot, DocumentItem, WorkspaceItem } from './types.js';
 
 interface AuthUserProfile {
   id: string;
@@ -177,6 +177,89 @@ export class AppShell extends LitElement {
       cursor: pointer;
     }
     .signout-btn:hover { background: hsla(210, 40%, 98%, 0.1); }
+    .billing-card {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: hsla(210, 40%, 98%, 0.06);
+      border: 1px solid hsla(215, 20%, 75%, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .billing-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .plan-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: hsla(175, 84%, 32%, 0.2);
+      color: var(--color-accent);
+    }
+    .plan-pill.pro { background: var(--color-primary); color: #fff; }
+    .usage-meta { font-size: 11px; color: var(--color-nav-muted); }
+    .usage-bar { height: 5px; border-radius: 999px; background: hsla(215, 20%, 75%, 0.18); overflow: hidden; }
+    .usage-fill { height: 100%; background: var(--color-accent); }
+    .billing-btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--color-primary);
+      color: #fff;
+      padding: 7px 10px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .billing-btn.secondary {
+      background: transparent;
+      border: 1px solid hsla(215, 20%, 75%, 0.35);
+      color: var(--color-nav-text);
+    }
+    .billing-notice {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--color-accent-tint);
+      color: var(--color-text-main);
+      font-size: 13px;
+    }
+    .quota-banner {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: hsla(38, 92%, 50%, 0.14);
+      border: 1px solid hsla(38, 92%, 50%, 0.45);
+      color: var(--color-text-main);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .quota-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .quota-upgrade {
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--color-primary);
+      color: #fff;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quota-dismiss {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-bg-base);
+      color: var(--color-text-muted);
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
       height: 56px;
@@ -304,6 +387,10 @@ export class AppShell extends LitElement {
   @state() private noteFormOpen = false;
   @state() private drawerOpen = false;
   @state() private user: AuthUserProfile | null = null;
+  @state() private billing: BillingSnapshot | null = null;
+  @state() private billingNotice = '';
+  @state() private quotaNotice = '';
+  @state() private billingBusy = false;
 
   private onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && this.drawerOpen) {
@@ -331,6 +418,19 @@ export class AppShell extends LitElement {
   private async boot() {
     await this.loadProfile();
     await this.loadWorkspaces();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('billing') === 'success' && this.billing?.plan !== 'pro') {
+      this.billingNotice = 'Confirming your Pro subscription with Stripe...';
+      for (let i = 0; i < 6; i += 1) {
+        await new Promise((r) => setTimeout(r, 1500));
+        await this.loadProfile();
+        if ((this.billing as BillingSnapshot | null)?.plan === 'pro') break;
+      }
+      this.billingNotice =
+        (this.billing as BillingSnapshot | null)?.plan === 'pro'
+          ? 'Pro plan active — thank you for upgrading!'
+          : 'Checkout completed. Your plan will update once the webhook arrives.';
+    }
   }
 
   private async loadProfile() {
@@ -340,8 +440,39 @@ export class AppShell extends LitElement {
       return;
     }
     if (res.ok) {
-      const data = (await res.json()) as { user: AuthUserProfile };
+      const data = (await res.json()) as { user: AuthUserProfile; billing?: BillingSnapshot };
       this.user = data.user;
+      if (data.billing) this.billing = data.billing;
+    }
+  }
+
+  private async startUpgrade() {
+    this.billingBusy = true;
+    try {
+      const res = await fetch('/api/billing/checkout', { method: 'POST' });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (res.ok && data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      this.billingNotice = data.error ?? 'Could not start Stripe Checkout.';
+    } finally {
+      this.billingBusy = false;
+    }
+  }
+
+  private async openPortal() {
+    this.billingBusy = true;
+    try {
+      const res = await fetch('/api/billing/portal', { method: 'POST' });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (res.ok && data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      this.billingNotice = data.error ?? 'Could not open Customer Portal.';
+    } finally {
+      this.billingBusy = false;
     }
   }
 
@@ -399,9 +530,17 @@ export class AppShell extends LitElement {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name }),
     });
+    if (res.status === 402) {
+      const data = (await res.json()) as { error?: string };
+      this.quotaNotice = data.error ?? 'Free plan workspace limit reached. Upgrade to Pro.';
+      this.workspaceFormOpen = false;
+      return;
+    }
     if (res.ok) {
       const data = (await res.json()) as { workspace: WorkspaceRecord };
       this.workspaceFormOpen = false;
+      this.quotaNotice = '';
+      await this.loadProfile();
       await this.loadWorkspaces();
       this.selectWorkspace(data.workspace.id);
     }
@@ -409,7 +548,10 @@ export class AppShell extends LitElement {
 
   private async deleteWorkspace(id: string) {
     const res = await fetch(`/api/workspaces/${id}`, { method: 'DELETE' });
-    if (res.ok) await this.loadWorkspaces();
+    if (res.ok) {
+      await this.loadProfile();
+      await this.loadWorkspaces();
+    }
   }
 
   private async createDocument(title: string, body: string) {
@@ -418,15 +560,26 @@ export class AppShell extends LitElement {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ workspaceId: this.activeWorkspaceId, title, body }),
     });
+    if (res.status === 402) {
+      const data = (await res.json()) as { error?: string };
+      this.quotaNotice = data.error ?? 'Free plan document limit reached. Upgrade to Pro.';
+      this.noteFormOpen = false;
+      return;
+    }
     if (res.ok) {
       this.noteFormOpen = false;
+      this.quotaNotice = '';
+      await this.loadProfile();
       await this.loadDocuments(this.activeWorkspaceId);
     }
   }
 
   private async deleteDocument(id: string) {
     const res = await fetch(`/api/documents/${id}`, { method: 'DELETE' });
-    if (res.ok) await this.loadDocuments(this.activeWorkspaceId);
+    if (res.ok) {
+      await this.loadProfile();
+      await this.loadDocuments(this.activeWorkspaceId);
+    }
   }
 
   private submitWorkspaceForm(e: SubmitEvent) {
@@ -495,6 +648,55 @@ export class AppShell extends LitElement {
                 <button class="new-ws-btn" @click=${() => (this.workspaceFormOpen = true)}>+ New Workspace</button>
               `}
         </div>
+        ${this.billing
+          ? html`
+              <div class="billing-card">
+                <div class="billing-head">
+                  <span class="usage-meta">Plan</span>
+                  <span class="plan-pill ${this.billing.plan === 'pro' ? 'pro' : ''}">
+                    ${this.billing.plan}
+                  </span>
+                </div>
+                <div class="usage-meta">
+                  Workspaces: ${this.billing.usage.workspaces}${this.billing.limits.workspacesMax !== null ? ` / ${this.billing.limits.workspacesMax}` : ' / ∞'}
+                </div>
+                <div class="usage-meta">
+                  Docs: ${this.billing.usage.documents} / ${this.billing.limits.documentsMax}
+                </div>
+                <div class="usage-meta">
+                  AI Credits: ${this.billing.usage.aiQueriesUsed} / ${this.billing.limits.aiQueriesPerMonth}
+                </div>
+                <div class="usage-bar">
+                  <div
+                    class="usage-fill"
+                    style="width:${Math.min(100, Math.round((this.billing.usage.documents / this.billing.limits.documentsMax) * 100))}%"
+                  ></div>
+                </div>
+                ${this.billing.plan === 'free'
+                  ? html`
+                      <button
+                        class="billing-btn"
+                        ?disabled=${this.billingBusy}
+                        @click=${() => void this.startUpgrade()}
+                      >
+                        Upgrade to Pro ($19/mo)
+                      </button>
+                    `
+                  : ''}
+                ${this.billing.hasCustomer
+                  ? html`
+                      <button
+                        class="billing-btn secondary"
+                        ?disabled=${this.billingBusy}
+                        @click=${() => void this.openPortal()}
+                      >
+                        Manage Billing
+                      </button>
+                    `
+                  : ''}
+              </div>
+            `
+          : ''}
         <div class="user-footer">
           <div class="user-name">${this.user?.name ?? 'Loading user...'}</div>
           <div class="user-email">${this.user?.email ?? ''}</div>
@@ -517,6 +719,24 @@ export class AppShell extends LitElement {
           <span class="badge">${docs.length} docs</span>
         </header>
         <main class="content">
+          ${this.quotaNotice
+            ? html`
+                <div class="quota-banner">
+                  <span>${this.quotaNotice}</span>
+                  <div class="quota-actions">
+                    <button class="quota-upgrade" ?disabled=${this.billingBusy} @click=${() => void this.startUpgrade()}>
+                      Upgrade to Pro
+                    </button>
+                    <button class="quota-dismiss" @click=${() => (this.quotaNotice = '')}>
+                      Dismiss
+                    </button>
+                  </div>
+                </div>
+              `
+            : ''}
+          ${this.billingNotice
+            ? html`<div class="billing-notice">${this.billingNotice}</div>`
+            : ''}
           ${active
             ? html`
                 <p class="ws-desc">${active.description || 'Add notes to get started.'}</p>
