@@ -1,5 +1,7 @@
 import { handleAuthRoutes } from "./auth/routes";
 import { getAuthUser } from "./auth/session";
+import { getUserBillingSnapshot } from "./db/billing";
+import { handleBillingRoutes, handleStripeWebhook } from "./routes/billing";
 import { handleDocumentRoutes } from "./routes/documents";
 import { handleWorkspaceRoutes } from "./routes/workspaces";
 
@@ -9,6 +11,9 @@ export interface Env {
   VECTOR_IDX: VectorizeIndex;
   AI: Ai;
   SESSION_SECRET: string;
+  STRIPE_SECRET_KEY: string;
+  STRIPE_PRO_PRICE_ID: string;
+  STRIPE_WEBHOOK_SECRET: string;
 }
 
 export default {
@@ -16,7 +21,7 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health") {
-      return Response.json({ ok: true, service: "doc-assistant", version: "0.2.2" });
+      return Response.json({ ok: true, service: "doc-assistant", version: "0.3.4" });
     }
 
     if (url.pathname.startsWith("/auth/")) {
@@ -26,7 +31,8 @@ export default {
     if (url.pathname === "/api/me") {
       const user = await getAuthUser(request, env);
       if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-      return Response.json({ user });
+      const billing = await getUserBillingSnapshot(env, user.id);
+      return Response.json({ user, billing });
     }
 
     if (url.pathname === "/api/workspaces" || url.pathname.startsWith("/api/workspaces/")) {
@@ -39,6 +45,16 @@ export default {
       const user = await getAuthUser(request, env);
       if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
       return handleDocumentRoutes(request, env, user);
+    }
+
+    if (url.pathname === "/api/webhooks/stripe") {
+      return handleStripeWebhook(request, env);
+    }
+
+    if (url.pathname.startsWith("/api/billing/")) {
+      const user = await getAuthUser(request, env);
+      if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+      return handleBillingRoutes(request, env, user);
     }
 
     if (url.pathname.startsWith("/app/assets/")) {

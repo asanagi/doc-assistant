@@ -12,3 +12,23 @@ export interface DocumentItem {
   excerpt: string;
   updatedAt: string;
 }
+
+export interface BillingSnapshot {
+  plan: 'free' | 'pro';
+  status: string;
+  currentPeriodEnd: string | null;
+  hasCustomer: boolean;
+  limits: {
+    id: 'free' | 'pro';
+    label: string;
+    monthlyPriceUsd: number;
+    workspacesMax: number | null;
+    documentsMax: number;
+    aiQueriesPerMonth: number;
+  };
+  usage: {
+    workspaces: number;
+    documents: number;
+    aiQueriesUsed: number;
+  };
+}
